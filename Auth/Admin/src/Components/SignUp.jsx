@@ -1,52 +1,36 @@
-import React from 'react'
-import { useState } from 'react'
+import React, { useState } from 'react'
 import axios from 'axios'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 
 const SignUp = () => {
-    let [name, setName] = useState("")
-    let [email, setEmail] = useState("")
-    let [password, setPassword] = useState("")
+    const [name, setName] = useState("")
+    const [email, setEmail] = useState("")
+    const [password, setPassword] = useState("")
+    const navigate = useNavigate()
 
-    let handleSignUp = (() => {
-        axios.post("http://localhost:8080/signup", { name, email, password })
-            .then((res) => {
-                alert(res.data.message)
-                localStorage.setItem("users", JSON.stringify(res.data.users))
-            })
-            .catch((err) => {
-                console.log(err)
-            })
+    const handleSignUp = async () => {
+        if (!name || !email || !password) return alert("All fields are required.")
+        try {
+            const res = await axios.post(`${import.meta.env.VITE_API_URL}/signup`, { name, email, password })
+            alert(res.data.message)
+            navigate("/")
+        } catch (err) {
+            alert(err.response?.data?.message || "Signup failed.")
+        }
+        setName(""); setEmail(""); setPassword("")
+    }
 
-        setName("")
-        setEmail("")
-        setPassword("")
-    })
     return (
         <div className="auth-card">
             <div className="card">
-                <input
-                    type="text"
-                    placeholder="name"
-                    onChange={(e) => setName(e.target.value)}
-                    value={name}
-                />
-                <input
-                    type="text"
-                    placeholder="email"
-                    onChange={(e) => setEmail(e.target.value)}
-                    value={email}
-                />
-                <input
-                    type="text"
-                    placeholder="password"
-                    onChange={(e) => setPassword(e.target.value)}
-                    value={password}
-                />
+                <h2>Create Account</h2>
+                <input type="text" placeholder="Name" onChange={(e) => setName(e.target.value)} value={name} />
+                <input type="email" placeholder="Email" onChange={(e) => setEmail(e.target.value)} value={email} />
+                <input type="password" placeholder="Password" onChange={(e) => setPassword(e.target.value)} value={password} />
                 <br />
-                <button onClick={handleSignUp}>SignUp</button>
+                <button onClick={handleSignUp}>Sign Up</button>
                 <br />
-                <Link to="/">If already have an account ?</Link>
+                <Link to="/">Already have an account? Log In</Link>
             </div>
         </div>
     )
